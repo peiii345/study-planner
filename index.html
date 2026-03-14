@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>學習計畫工具</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4EF;--surface:#FFF;--surface2:#F0EDE6;--border:#E2DED6;--border2:#C4BFB5;
+  --text:#18170F;--text2:#6A6860;--text3:#9E9B92;
+  --green:#1A9E72;--green-l:#E6F7F1;--green-d:#0E6E50;
+  --amber:#A87010;--amber-l:#FDF2DC;
+  --blue:#2458A8;--blue-l:#EAF1FC;
+  --purple:#5838B8;--purple-l:#EFEBFF;
+  --red:#B83040;--red-l:#FDEAEC;
+  --teal:#1678A0;--teal-l:#E6F3FA;
+  --r:10px;--rsm:6px;
+}
+body.dark{
+  --bg:#141412;--surface:#1E1D1A;--surface2:#272622;--border:#333230;--border2:#4A4845;
+  --text:#F0EDE6;--text2:#A8A59E;--text3:#6A6860;
+  --green:#1A9E72;--green-l:#0D3028;--green-d:#2DD4A0;
+  --amber:#D4940A;--amber-l:#2A1E08;
+  --blue:#4A80D4;--blue-l:#0D1E38;
+  --purple:#8060E0;--purple-l:#1A1238;
+  --red:#E04858;--red-l:#2A0D12;
+  --teal:#30A0C8;--teal-l:#0A2030;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── setup wizard ── */
+.wizard{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.wizard-box{background:var(--surface);border-radius:16px;padding:36px 40px;width:100%;max-width:560px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.wizard-step{display:none}.wizard-step.active{display:block}
+.wizard-logo{font-size:28px;font-weight:700;margin-bottom:4px}
+.wizard-sub{font-size:13px;color:var(--text3);margin-bottom:28px}
+.step-indicator{display:flex;gap:6px;margin-bottom:28px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border2)}
+.step-dot.active{background:var(--green)}
+.step-dot.done{background:var(--green-d)}
+.wz-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;display:block}
+.wz-input{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--rsm);font-size:14px;background:var(--surface);color:var(--text);font-family:'Noto Sans TC',sans-serif;outline:none;transition:border .15s}
+.wz-input:focus{border-color:var(--green)}
+.wz-row{margin-bottom:16px}
+.wz-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.wz-btn{padding:11px 24px;border:none;border-radius:var(--rsm);font-size:14px;font-weight:500;cursor:pointer;font-family:'Noto Sans TC',sans-serif;transition:all .15s}
+.wz-btn-primary{background:var(--green);color:#fff}.wz-btn-primary:hover{background:var(--green-d)}
+.wz-btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}.wz-btn-ghost:hover{background:var(--surface2)}
+.wz-btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.subject-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:260px;overflow-y:auto}
+.subject-item{display:grid;grid-template-columns:1fr 80px 80px 28px;gap:8px;align-items:center;padding:8px 10px;background:var(--surface2);border-radius:var(--rsm)}
+.subject-item input{padding:5px 8px;border:1px solid var(--border);border-radius:var(--rsm);font-size:13px;background:var(--surface);color:var(--text);font-family:'Noto Sans TC',sans-serif;width:100%}
+.subject-item-del{width:24px;height:24px;border:none;background:none;color:var(--text3);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.subject-item-del:hover{color:var(--red);background:var(--red-l)}
+.add-subject-btn{padding:7px 14px;border:1px dashed var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;width:100%;font-family:'Noto Sans TC',sans-serif}
+.add-subject-btn:hover{border-color:var(--green);color:var(--green)}
+.special-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:200px;overflow-y:auto}
+.special-item{display:grid;grid-template-columns:1fr 120px 120px 28px;gap:8px;align-items:center;padding:8px 10px;background:var(--surface2);border-radius:var(--rsm)}
+.special-item input,.special-item select{padding:5px 8px;border:1px solid var(--border);border-radius:var(--rsm);font-size:12px;background:var(--surface);color:var(--text);font-family:'Noto Sans TC',sans-serif;width:100%}
+.wz-hint{font-size:11px;color:var(--text3);margin-top:4px}
+.color-swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.color-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border .1s}
+.color-swatch.selected{border-color:var(--text)}
+
+/* ── main app ── */
+.app{display:none}
+.app.active{display:block}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;overflow:hidden;transition:transform .25s}
+.sidebar.collapsed{transform:translateX(-252px)}
+.sb-head{padding:18px 18px 12px;border-bottom:1px solid var(--border)}
+.sb-title{font-size:14px;font-weight:700}
+.sb-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+.sb-progress{padding:10px 18px;border-bottom:1px solid var(--border)}
+.sb-prog-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.sb-prog-label{font-size:11px;color:var(--text3)}
+.sb-prog-pct{font-size:11px;font-weight:500;font-family:'DM Mono',monospace;color:var(--green)}
+.prog-track{height:3px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:999px;transition:width .4s}
+#subject-overview{padding:8px 18px;border-bottom:1px solid var(--border)}
+.subj-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.subj-name{font-size:10px;color:var(--text3);min-width:52px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subj-bar{flex:1;height:3px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.subj-fill{height:100%;border-radius:999px;transition:width .4s}
+.subj-pct{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);min-width:32px;text-align:right}
+.sb-nav{flex:1;overflow-y:auto;padding:6px 0}
+.month-label{padding:6px 18px 2px;font-size:9px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:'DM Mono',monospace}
+.week-row{padding:5px 18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:12px;transition:background .12s;gap:6px}
+.week-row:hover{background:var(--surface2)}
+.week-row.active{background:var(--green-l)}
+.week-row-label{color:var(--text2);flex:1;min-width:0}
+.week-row.active .week-row-label{color:var(--green-d);font-weight:500}
+.week-mini-bar{width:32px;height:3px;background:var(--border);border-radius:999px;overflow:hidden;flex-shrink:0}
+.week-mini-fill{height:100%;background:var(--green);border-radius:999px}
+.week-pct{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.sb-badge{font-size:9px;padding:1px 5px;border-radius:999px;font-weight:500;background:var(--red-l);color:var(--red)}
+.sb-badge.trip{background:var(--teal-l);color:var(--teal)}
+.main{margin-left:252px;padding:24px 32px;max-width:900px;transition:margin-left .25s}
+.main.sb-hidden{margin-left:0}
+.top-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.view-toggle{display:flex;gap:5px;margin-bottom:12px}
+.vtab{padding:5px 14px;border:1px solid var(--border);border-radius:999px;font-size:12px;cursor:pointer;background:var(--surface);color:var(--text2);font-family:'Noto Sans TC',sans-serif;transition:all .12s}
+.vtab:hover{border-color:var(--border2)}
+.vtab.active{background:var(--text);color:#fff;border-color:var(--text)}
+.top-bar-right{margin-left:auto;display:flex;gap:6px}
+.icon-btn{width:30px;height:30px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface);color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--surface2)}
+.wk-head{margin-bottom:16px}
+.wk-title-row{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.wk-title{font-size:22px;font-weight:700}
+.wk-range{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+.wk-note{font-size:12px;padding:7px 11px;border-radius:var(--rsm);border-left:3px solid var(--border2);background:var(--surface2);color:var(--text2);margin-top:6px}
+.wk-note.warn{border-color:var(--red);background:var(--red-l);color:var(--red)}
+.wk-note.good{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.stat-n{font-size:18px;font-weight:700;font-family:'DM Mono',monospace}
+.stat-l{font-size:10px;color:var(--text3);margin-top:2px}
+.filter-row{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.ftab{padding:3px 10px;border:1px solid var(--border);border-radius:999px;font-size:11px;cursor:pointer;background:var(--surface);color:var(--text2);font-family:'Noto Sans TC',sans-serif;transition:all .12s}
+.ftab:hover{border-color:var(--border2)}
+.ftab.active{background:var(--text);color:#fff;border-color:var(--text)}
+.days-col{display:flex;flex-direction:column;gap:10px}
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.day-card.today{border-color:var(--green);border-width:1.5px}
+.day-card.today .day-hd{background:var(--green-l)}
+.day-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;user-select:none;transition:background .12s}
+.day-hd:hover{background:var(--surface2)}
+.day-hd-l{display:flex;align-items:center;gap:7px}
+.today-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.day-wd{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-family:'DM Mono',monospace;min-width:24px}
+.day-dt{font-size:13px;font-weight:500}
+.day-type{font-size:9px;padding:2px 6px;border-radius:999px}
+.dt-free{background:var(--green-l);color:var(--green-d)}
+.dt-class{background:var(--purple-l);color:var(--purple)}
+.dt-work{background:var(--amber-l);color:var(--amber)}
+.dt-weekend{background:var(--blue-l);color:var(--blue)}
+.dt-exam{background:var(--red-l);color:var(--red)}
+.dt-holiday{background:var(--teal-l);color:var(--teal)}
+.day-hd-r{display:flex;align-items:center;gap:6px}
+.day-cnt{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.mini-bar{width:36px;height:3px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.mini-fill{height:100%;background:var(--green);border-radius:999px}
+.ics-btn{font-size:12px;border:none;background:none;cursor:pointer;padding:0 2px;opacity:.5;transition:opacity .15s}
+.ics-btn:hover{opacity:1}
+.col-icon{font-size:10px;color:var(--text3);transition:transform .2s}
+.day-collapsed .col-icon{transform:rotate(-90deg)}
+.day-body{padding:7px 12px 10px}
+.day-collapsed .day-body{display:none}
+.tgroup{margin-bottom:7px}
+.tgroup-label{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:3px;padding-left:2px}
+.task-item{display:flex;align-items:flex-start;gap:8px;padding:5px 6px;border-radius:var(--rsm);cursor:pointer;transition:background .1s}
+.task-item:hover{background:var(--surface2)}
+.tcheck{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-item.done .tcheck{background:var(--green);border-color:var(--green)}
+.ck-svg{display:none}.task-item.done .ck-svg{display:block}
+.ttxt{font-size:12px;line-height:1.45;color:var(--text);flex:1}
+.task-item.done .ttxt{text-decoration:line-through;color:var(--text3)}
+.ttag{font-size:9px;padding:1px 5px;border-radius:999px;flex-shrink:0;margin-top:2px}
+@keyframes checkPop{0%{transform:scale(.6);opacity:.5}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.task-item.just-done .tcheck{animation:checkPop .22s ease}
+.nav-btn{padding:6px 14px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface);color:var(--text2);font-size:12px;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.nav-btn:hover{background:var(--surface2)}.nav-btn:disabled{opacity:.35;cursor:default}
+.wk-nav{display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+/* subtasks */
+.subtask-toggle{font-size:12px;color:var(--text3);cursor:pointer;padding:0 3px;flex-shrink:0;line-height:1}
+.subtask-toggle:hover{color:var(--green)}
+.subtasks-area{padding:2px 6px 4px 28px;display:flex;flex-direction:column;gap:2px}
+.subtask-input-row{display:flex;gap:6px;margin-top:4px}
+.subtask-input{flex:1;padding:4px 8px;border:1px solid var(--border);border-radius:var(--rsm);font-size:12px;font-family:'Noto Sans TC',sans-serif;background:var(--surface);color:var(--text);outline:none}
+.subtask-add-btn{padding:4px 8px;border:1px solid var(--border);border-radius:var(--rsm);background:transparent;color:var(--text3);font-size:11px;cursor:pointer}
+.subtask-item{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:var(--rsm);cursor:pointer}
+.subtask-item:hover{background:var(--surface2)}
+.sub-check{width:12px;height:12px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.subtask-item.done .sub-check{background:var(--green);border-color:var(--green)}
+.sub-txt{font-size:11px;color:var(--text2);flex:1}
+.subtask-item.done .sub-txt{text-decoration:line-through;color:var(--text3)}
+.sub-del{font-size:11px;color:var(--text3);cursor:pointer;padding:0 2px}
+.sub-del:hover{color:var(--red)}
+/* custom tasks */
+.custom-section{margin-top:8px;border-top:1px dashed var(--border);padding-top:6px}
+.custom-label{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:4px}
+.custom-task{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--rsm);cursor:pointer}
+.custom-task:hover{background:var(--surface2)}
+.custom-task-check{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.custom-task.done .custom-task-check{background:var(--green);border-color:var(--green)}
+.custom-task-txt{font-size:12px;flex:1;color:var(--text)}
+.custom-task.done .custom-task-txt{text-decoration:line-through;color:var(--text3)}
+.del-btn{color:var(--text3);cursor:pointer;font-size:13px;padding:0 2px;flex-shrink:0}
+.del-btn:hover{color:var(--red)}
+.custom-input-row{display:flex;gap:6px;margin-top:6px}
+.custom-input{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:var(--rsm);font-size:12px;font-family:'Noto Sans TC',sans-serif;background:var(--surface);color:var(--text);outline:none}
+.custom-input:focus{border-color:var(--green)}
+.add-btn{padding:5px 10px;border:1px solid var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text2);font-size:11px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;white-space:nowrap}
+.add-btn:hover{background:var(--surface2)}
+/* habits */
+.habits-section{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.habits-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.habits-label{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.habits-add-btn{font-size:11px;color:var(--blue);cursor:pointer;border:none;background:none;font-family:'Noto Sans TC',sans-serif}
+.habits-add-btn:hover{text-decoration:underline}
+.habit-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--rsm);cursor:pointer;transition:background .1s}
+.habit-item:hover{background:var(--surface2)}
+.habit-check{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.habit-item.done .habit-check{background:var(--green);border-color:var(--green)}
+.habit-txt{font-size:12px;color:var(--text);flex:1}
+.habit-item.done .habit-txt{text-decoration:line-through;color:var(--text3)}
+.habit-del{font-size:13px;color:var(--text3);cursor:pointer;padding:0 2px;flex-shrink:0}
+.habit-del:hover{color:var(--red)}
+.streak-badge{font-size:9px;font-family:'DM Mono',monospace;padding:1px 5px;border-radius:999px;background:var(--amber-l);color:var(--amber);flex-shrink:0;font-weight:500}
+.habit-fixed-badge{font-size:9px;padding:1px 5px;border-radius:999px;background:var(--surface2);color:var(--text3);flex-shrink:0}
+/* note */
+.note-section{margin-top:8px;border-top:1px dashed var(--border);padding-top:6px}
+.note-input{width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:var(--rsm);font-size:12px;font-family:'Noto Sans TC',sans-serif;background:var(--surface);color:var(--text);outline:none;resize:none}
+.note-input:focus{border-color:var(--border2)}
+.note-input::placeholder{color:var(--text3)}
+/* calendar */
+.cal-nav{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cal-month-label{font-size:16px;font-weight:700;flex:1;text-align:center}
+.cal-nav-btn{width:28px;height:28px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface);color:var(--text2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.cal-nav-btn:hover{background:var(--surface2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;min-width:0}
+.cal-dow{background:var(--surface2);text-align:center;font-size:10px;font-weight:500;color:var(--text3);padding:6px 0}
+.cal-cell{background:var(--surface);min-height:80px;padding:5px;cursor:pointer;transition:background .1s;overflow:hidden}
+.cal-cell:hover{background:var(--surface2)}
+.cal-cell.other-month{background:var(--surface2);opacity:.5;cursor:default}
+.cal-cell.today-cell{background:var(--green-l)}
+.cal-cell.out-of-plan{opacity:.4;cursor:default}
+.cal-date{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:3px}
+.today-cell .cal-date{color:var(--green-d);font-weight:700}
+.cal-chips{display:flex;flex-direction:column;gap:2px}
+.cal-chip{font-size:9px;padding:1px 4px;border-radius:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff}
+.cal-chip.chip-done{opacity:.5;text-decoration:line-through}
+.cal-more{font-size:9px;color:var(--text3);padding-left:2px}
+.cal-day-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.cal-day-modal-inner{background:var(--surface);border-radius:12px;padding:20px 20px 16px;width:100%;max-width:360px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+/* today card */
+.day-card.today{border-color:var(--green);border-width:1.5px}
+.day-card.today .day-hd{background:var(--green-l)}
+/* settings reset btn */
+.reset-btn{padding:4px 10px;border:1px solid var(--red-l);border-radius:var(--rsm);background:transparent;color:var(--red);font-size:11px;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.reset-btn:hover{background:var(--red-l)}
+/* confetti */
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;animation:fall 2s ease-in forwards}
+@media(max-width:680px){.sidebar{display:none}.main{margin-left:0;padding:16px}.stats-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- setup wizard -->
+<div class="wizard" id="wizard">
+  <div class="wizard-box">
+    <!-- step 1: basic -->
+    <div class="wizard-step active" id="step1">
+      <div class="wizard-logo">📅 學習計畫工具</div>
+      <div class="wizard-sub">三分鐘設定，開始追蹤你的學習進度</div>
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+      </div>
+      <div class="wz-row">
+        <label class="wz-label">計畫名稱</label>
+        <input class="wz-input" id="cfg-name" placeholder="例：2026 研究所備考計畫" maxlength="30">
+      </div>
+      <div class="wz-grid">
+        <div>
+          <label class="wz-label">開始日期</label>
+          <input class="wz-input" id="cfg-start" type="date">
+        </div>
+        <div>
+          <label class="wz-label">結束日期</label>
+          <input class="wz-input" id="cfg-end" type="date">
+        </div>
+      </div>
+      <div class="wz-row">
+        <label class="wz-label">每週哪幾天是「整天有空」（強力學習日）</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" id="free-days">
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="0"> 日</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="1"> 一</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="2"> 二</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="3"> 三</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="4"> 四</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="5"> 五</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer"><input type="checkbox" value="6"> 六</label>
+        </div>
+        <div class="wz-hint">其他有空的天會被標為「週末」，沒勾的平日會依序標為上課日或打工日</div>
+      </div>
+      <div class="wz-btn-row">
+        <span style="font-size:12px;color:var(--text3)">步驟 1 / 3</span>
+        <button class="wz-btn wz-btn-primary" onclick="goStep(2)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 2: subjects -->
+    <div class="wizard-step" id="step2">
+      <div class="wizard-logo">📚 設定科目</div>
+      <div class="wizard-sub">加入你要學習的科目，設定總進度</div>
+      <div class="step-indicator">
+        <div class="step-dot done" id="dot1b"></div>
+        <div class="step-dot active" id="dot2b"></div>
+        <div class="step-dot" id="dot3b"></div>
+      </div>
+      <div class="subject-list" id="subject-list"></div>
+      <button class="add-subject-btn" onclick="addSubject()">＋ 新增科目</button>
+      <div class="wz-hint" style="margin-top:8px">名稱：科目名稱；總單元數：總共幾講/章節；每週幾天：這科每週打算讀幾天（系統會自動平均分配）</div>
+      <div class="wz-btn-row">
+        <button class="wz-btn wz-btn-ghost" onclick="goStep(1)">← 上一步</button>
+        <button class="wz-btn wz-btn-primary" onclick="goStep(3)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 3: special dates + habits -->
+    <div class="wizard-step" id="step3">
+      <div class="wizard-logo">🗓 特殊日期 & 習慣</div>
+      <div class="wizard-sub">設定考試、假期，以及每日習慣</div>
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+      </div>
+      <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px">特殊日期區段</div>
+      <div class="special-list" id="special-list"></div>
+      <button class="add-subject-btn" onclick="addSpecial()" style="margin-bottom:14px">＋ 新增特殊區段</button>
+      <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px">每日固定習慣</div>
+      <div id="habit-setup-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
+      <div style="display:flex;gap:6px;margin-bottom:4px">
+        <input class="wz-input" id="new-habit-input" placeholder="新增習慣…" style="font-size:13px;padding:7px 10px">
+        <button class="wz-btn wz-btn-ghost" onclick="addHabitSetup()" style="padding:7px 12px;white-space:nowrap;font-size:12px">新增</button>
+      </div>
+      <div class="wz-btn-row">
+        <button class="wz-btn wz-btn-ghost" onclick="goStep(2)">← 上一步</button>
+        <button class="wz-btn wz-btn-primary" onclick="finishSetup()">開始計畫 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- main app -->
+<div class="app" id="app">
+  <button id="sb-toggle" onclick="toggleSidebar()" style="position:fixed;top:12px;left:12px;z-index:200;width:30px;height:30px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface);color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center">☰</button>
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head" style="padding-left:48px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="sb-title" id="sb-plan-name">學習計畫</div>
+          <div class="sb-sub" id="sb-plan-range"></div>
+        </div>
+      </div>
+      <div id="plan-switcher" style="margin-top:10px;display:flex;flex-direction:column;gap:4px"></div>
+      <button onclick="newPlan()" style="margin-top:6px;width:100%;padding:5px;border:1px dashed var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text3);font-size:11px;cursor:pointer;font-family:'Noto Sans TC',sans-serif">＋ 新計畫</button>
+    </div>
+    <div class="sb-progress">
+      <div class="sb-prog-row"><span class="sb-prog-label">整體完成率</span><span class="sb-prog-pct" id="sb-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="sb-fill" style="width:0%"></div></div>
+    </div>
+    <div id="subject-overview"></div>
+    <div class="sb-nav" id="sb-nav"></div>
+    <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:6px">
+      <button onclick="exportData()" style="flex:1;padding:6px;border:1px solid var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text2);font-size:11px;cursor:pointer;font-family:'Noto Sans TC',sans-serif">⬇ 匯出</button>
+      <button onclick="document.getElementById('import-input').click()" style="flex:1;padding:6px;border:1px solid var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text2);font-size:11px;cursor:pointer;font-family:'Noto Sans TC',sans-serif">⬆ 匯入</button>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+  <div class="main" id="main-content">
+    <div id="week-view"></div>
+  </div>
+</div>
+
+<div id="confetti-box" style="position:fixed;top:0;left:0;width:100%;pointer-events:none;z-index:999;display:none"></div>
+
+<script>
+// ── helpers ──────────────────────────────────────────────────────────────────
+function fmt(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function p2(n){return String(n).padStart(2,'0')}
+function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+const TW=['日','一','二','三','四','五','六'];
+
+// ── config (loaded from localStorage or set via wizard) ───────────────────
+let CFG = null;
+
+// ── MULTI-PLAN STORAGE ───────────────────────────────────────────────────────
+// Structure: { plans: [{id, cfg, state}], activePlanId }
+let STATE = {};
+let activePlanId = null;
+
+function getAllPlans(){
+  const raw = localStorage.getItem('planner_plans');
+  return raw ? JSON.parse(raw) : [];
+}
+function savePlans(plans){
+  localStorage.setItem('planner_plans', JSON.stringify(plans));
+}
+function save(){
+  const plans = getAllPlans();
+  const idx = plans.findIndex(p=>p.id===activePlanId);
+  if(idx>=0){ plans[idx].cfg=CFG; plans[idx].state=STATE; }
+  else if(CFG){ plans.push({id:activePlanId, cfg:CFG, state:STATE}); }
+  savePlans(plans);
+  localStorage.setItem('planner_active', activePlanId);
+}
+function loadState(){
+  const plans = getAllPlans();
+  const lastActive = localStorage.getItem('planner_active');
+  if(plans.length){
+    const found = plans.find(p=>p.id===lastActive) || plans[0];
+    activePlanId = found.id;
+    CFG = found.cfg;
+    STATE = found.state || {};
+  }
+}
+function switchPlan(id){
+  // save current first
+  if(activePlanId) save();
+  const plans = getAllPlans();
+  const found = plans.find(p=>p.id===id);
+  if(!found) return;
+  activePlanId = id;
+  CFG = found.cfg;
+  STATE = found.state || {};
+  localStorage.setItem('planner_active', id);
+  curWk=0; activeFilter='all'; curView='list';
+  initApp();
+}
+function deletePlan(id){
+  if(!confirm('確定要刪除這個計畫嗎？')) return;
+  const plans = getAllPlans().filter(p=>p.id!==id);
+  savePlans(plans);
+  if(activePlanId===id){
+    if(plans.length){ switchPlan(plans[0].id); }
+    else { CFG=null; activePlanId=null; localStorage.removeItem('planner_active'); location.reload(); }
+  } else { renderSB(); }
+}
+
+// ── wizard logic ─────────────────────────────────────────────────────────────
+let wizSubjects = [];
+let wizSpecials = [];
+let wizHabits = [];
+
+function goStep(n){
+  if(n===2){
+    const name=document.getElementById('cfg-name').value.trim();
+    const start=document.getElementById('cfg-start').value;
+    const end=document.getElementById('cfg-end').value;
+    if(!name||!start||!end){alert('請填寫計畫名稱和日期');return;}
+    if(start>=end){alert('結束日期必須晚於開始日期');return;}
+  }
+  document.querySelectorAll('.wizard-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  if(n===2) renderSubjectList();
+  if(n===3) renderSpecialList();
+}
+
+function addSubject(){
+  wizSubjects.push({name:'',total:50,daysPerWeek:3,color:'#4CAF7D'});
+  renderSubjectList();
+}
+const COLORS=['#4CAF7D','#5B8DEF','#9B6EE8','#E87B9A','#F0A044','#3DBDBD','#EF6C5A'];
+function renderSubjectList(){
+  const el=document.getElementById('subject-list');
+  if(!wizSubjects.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:8px">尚未新增科目，點下方按鈕新增</div>';
+    return;
+  }
+  // header row
+  const header='<div style="display:grid;grid-template-columns:1fr 80px 80px 28px;gap:8px;padding:0 10px 4px;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em"><span>科目名稱</span><span style="text-align:center">總單元數</span><span style="text-align:center">每週幾天</span><span></span></div>';
+  el.innerHTML=header+wizSubjects.map((s,i)=>`
+    <div class="subject-item">
+      <input placeholder="例：線性代數" value="${s.name}" oninput="wizSubjects[${i}].name=this.value">
+      <input type="number" placeholder="68" value="${s.total}" min="1" oninput="wizSubjects[${i}].total=parseInt(this.value)||1" style="text-align:center" title="這科共幾講/章節">
+      <input type="number" placeholder="3" value="${s.daysPerWeek||3}" min="1" max="7" oninput="wizSubjects[${i}].daysPerWeek=Math.min(7,parseInt(this.value)||1)" style="text-align:center" title="每週打算讀幾天">
+      <button class="subject-item-del" onclick="wizSubjects.splice(${i},1);renderSubjectList()">×</button>
+    </div>
+    <div style="display:flex;gap:4px;padding:2px 10px 6px">
+      ${COLORS.map((col,ci)=>'<div class="color-swatch'+(wizSubjects[i]?.color===col?' selected':'')+'" style="background:'+col+'" onclick="wizSubjects['+i+'].color=\''+col+'\';renderSubjectList()"></div>').join('')}
+    </div>`).join('');
+}
+
+function addSpecial(){
+  wizSpecials.push({name:'',start:'',end:'',type:'exam'});
+  renderSpecialList();
+}
+function renderSpecialList(){
+  const el=document.getElementById('special-list');
+  if(!wizSpecials.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:8px 0">可新增考試週、旅行、假期等</div>';
+    return;
+  }
+  el.innerHTML=wizSpecials.map((s,i)=>`
+    <div class="special-item">
+      <input placeholder="名稱（如：期中考）" value="${s.name}" oninput="wizSpecials[${i}].name=this.value">
+      <input type="date" value="${s.start}" oninput="wizSpecials[${i}].start=this.value">
+      <input type="date" value="${s.end}" oninput="wizSpecials[${i}].end=this.value">
+      <select oninput="wizSpecials[${i}].type=this.value">
+        <option value="exam"${s.type==='exam'?' selected':''}>考試</option>
+        <option value="holiday"${s.type==='holiday'?' selected':''}>假期</option>
+        <option value="light"${s.type==='light'?' selected':''}>輕量</option>
+      </select>
+      <button class="subject-item-del" onclick="wizSpecials.splice(${i},1);renderSpecialList()">×</button>
+    </div>`).join('');
+}
+
+function addHabitSetup(){
+  const inp=document.getElementById('new-habit-input');
+  if(!inp.value.trim()) return;
+  wizHabits.push(inp.value.trim());
+  inp.value='';
+  renderHabitSetup();
+}
+function renderHabitSetup(){
+  const el=document.getElementById('habit-setup-list');
+  el.innerHTML=wizHabits.map((h,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--surface2);border-radius:var(--rsm)">
+      <span style="font-size:13px;flex:1">${h}</span>
+      <button class="subject-item-del" onclick="wizHabits.splice(${i},1);renderHabitSetup()">×</button>
+    </div>`).join('');
+}
+
+function finishSetup(){
+  const freeDays=[...document.querySelectorAll('#free-days input:checked')].map(c=>parseInt(c.value));
+  const newCFG={
+    name: document.getElementById('cfg-name').value.trim()||'我的學習計畫',
+    start: document.getElementById('cfg-start').value,
+    end: document.getElementById('cfg-end').value,
+    freeDays,
+    subjects: wizSubjects.filter(s=>s.name.trim()),
+    specials: wizSpecials.filter(s=>s.name&&s.start&&s.end),
+    habits: wizHabits,
+  };
+  if(!newCFG.subjects.length){alert('請至少新增一個科目');return;}
+  CFG = newCFG;
+  // if no activePlanId, create new one
+  if(!activePlanId) activePlanId = 'plan_'+Date.now();
+  save();
+  document.getElementById('wizard').style.display='none';
+  initApp();
+}
+
+// ── app init ─────────────────────────────────────────────────────────────────
+let curWk=0, activeFilter='all', curView='list';
+let calMonth, calYear;
+let WEEKS=[], allDays=[], SCHED={};
+
+function initApp(){
+  document.getElementById('wizard').style.display='none';
+  document.getElementById('app').classList.add('active');
+
+  // init calendar month
+  calMonth=parseDate(CFG.start).getMonth();
+  calYear=parseDate(CFG.start).getFullYear();
+
+  // build days
+  allDays=[];
+  let d=parseDate(CFG.start);
+  const endD=parseDate(CFG.end);
+  while(d<=endD){allDays.push(new Date(d));d.setDate(d.getDate()+1);}
+
+  buildSchedule();
+  buildWeeks();
+
+  // jump to today's week
+  const todayStr=fmt(new Date());
+  for(let i=0;i<WEEKS.length;i++){
+    if(WEEKS[i].days.map(fmt).includes(todayStr)){curWk=i;break;}
+    if(i===WEEKS.length-1) curWk=0;
+  }
+
+  document.getElementById('sb-plan-name').textContent=CFG.name;
+  document.getElementById('sb-plan-range').textContent=CFG.start+' → '+CFG.end;
+
+  if(STATE['_dark']) document.body.classList.add('dark');
+  renderAll();
+}
+
+// ── day type ─────────────────────────────────────────────────────────────────
+function getSpecial(dateStr){
+  for(const sp of CFG.specials){
+    if(dateStr>=sp.start&&dateStr<=sp.end) return sp;
+  }
+  return null;
+}
+
+function dayType(d){
+  const s=fmt(d), w=d.getDay();
+  const sp=getSpecial(s);
+  if(sp&&sp.type==='holiday') return 'holiday';
+  if(sp&&sp.type==='exam') return 'exam';
+  if(CFG.freeDays.includes(w)) return 'free';
+  if(w===0||w===6) return 'weekend';
+  // remaining weekdays alternate: class/work
+  return w%2===0?'class':'work';
+}
+
+const TYPE_LABEL={free:'整天有空',class:'上課日',work:'打工日',weekend:'週末',exam:'考試',holiday:'放假',light:'輕量'};
+const TYPE_CLS={free:'dt-free',class:'dt-class',work:'dt-work',weekend:'dt-weekend',exam:'dt-exam',holiday:'dt-holiday',light:'dt-work'};
+
+// ── schedule builder ─────────────────────────────────────────────────────────
+function buildSchedule(){
+  SCHED={};
+  const counters={};
+  CFG.subjects.forEach(s=>{counters[s.name]=1;});
+
+  // track how many days each subject has been scheduled this week
+  const weekDayCount={};
+  let weekStart=null;
+
+  allDays.forEach(d=>{
+    const s=fmt(d);
+    const t=dayType(d);
+    const sp=getSpecial(s);
+    const isOff=t==='holiday'||(sp&&sp.type==='exam');
+
+    // reset weekly counter on Monday (or first day)
+    const isMonday=d.getDay()===1;
+    if(isMonday||weekStart===null){
+      weekStart=s;
+      CFG.subjects.forEach(subj=>{weekDayCount[subj.name]=0;});
+    }
+
+    const dayTasks={};
+    if(!isOff){
+      CFG.subjects.forEach(subj=>{
+        const cur=counters[subj.name];
+        if(cur>subj.total) return;
+        const dPerWeek=subj.daysPerWeek||3;
+        // only assign if haven't hit weekly quota
+        if(weekDayCount[subj.name]<dPerWeek){
+          // calculate how many units to assign: spread evenly
+          const remainingUnits=subj.total-cur+1;
+          const remainingDays=allDays.filter(dd=>fmt(dd)>=s).length;
+          // assign 1 unit per scheduled day (simple & predictable)
+          dayTasks[subj.name]={from:cur,to:cur};
+          counters[subj.name]++;
+          weekDayCount[subj.name]++;
+        }
+      });
+    }
+    SCHED[s]=dayTasks;
+  });
+}
+
+function getTasks(d){
+  const s=fmt(d), t=dayType(d);
+  const sp=getSpecial(s);
+  const groups=[];
+
+  if(t==='holiday') return [{group:'',tasks:[{text:'放假！好好休息 🎉',tag:'rest'}]}];
+
+  if(t==='exam'){
+    return [{group:'📌 '+sp.name,tasks:[{text:'考試準備優先，自學任務暫停',tag:'exam'}]}];
+  }
+
+  const dayTasks=SCHED[s]||{};
+  CFG.subjects.forEach(subj=>{
+    const task=dayTasks[subj.name];
+    if(!task) return;
+    const lbl=task.from===task.to?`第 ${task.from}/${subj.total} 單元`:`第 ${task.from}–${task.to}/${subj.total} 單元`;
+    groups.push({group:subj.name, tasks:[{text:lbl, tag:'subj', color:subj.color, subjName:subj.name}]});
+  });
+
+  if(t==='class') groups.push({group:'其他',tasks:[{text:'處理當天課業或預習',tag:'other'}]});
+  if(t==='work') groups.push({group:'今日',tasks:[{text:'打工日，任務較輕，依精力調整',tag:'rest'}]});
+
+  return groups;
+}
+
+function taskId(d,txt){return fmt(d)+'_'+txt.substring(0,30)}
+
+// ── week builder ─────────────────────────────────────────────────────────────
+function buildWeeks(){
+  WEEKS=[];
+  const endD=parseDate(CFG.end);
+  let cur=parseDate(CFG.start);
+  // align to Monday
+  while(cur.getDay()!==1&&fmt(cur)!==CFG.start) cur.setDate(cur.getDate()-1);
+  while(cur<=endD){
+    const days=[];
+    for(let i=0;i<7;i++){
+      const dd=new Date(cur); dd.setDate(dd.getDate()+i);
+      if(dd>=parseDate(CFG.start)&&dd<=endD) days.push(dd);
+    }
+    if(days.length){
+      const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+      const hasSp=days.some(d=>{const sp=getSpecial(fmt(d));return sp&&(sp.type==='exam'||sp.type==='holiday');});
+      let badge='';
+      if(hasSp){
+        const sp=getSpecial(fmt(days.find(d=>getSpecial(fmt(d)))));
+        badge=sp?.type||'';
+      }
+      WEEKS.push({id:'w'+WEEKS.length, label:md(days[0])+'–'+md(days[days.length-1]), days, badge});
+    }
+    cur.setDate(cur.getDate()+7);
+  }
+}
+
+// ── render sidebar ────────────────────────────────────────────────────────────
+function wkStats(w){
+  let done=0,total=0;
+  w.days.forEach(d=>{
+    getTasks(d).forEach(g=>g.tasks.forEach(t=>{
+      total++; if(STATE[taskId(d,t.text)]) done++;
+    }));
+  });
+  return {done,total};
+}
+
+function renderPlanSwitcher(){
+  const el=document.getElementById('plan-switcher');
+  if(!el) return;
+  const plans=getAllPlans();
+  if(plans.length<=1){el.innerHTML='';return;}
+  el.innerHTML=plans.map(p=>`
+    <div style="display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:var(--rsm);background:${p.id===activePlanId?'var(--green-l)':'var(--surface2)'};cursor:pointer" onclick="switchPlan('${p.id}')">
+      <span style="flex:1;font-size:11px;font-weight:${p.id===activePlanId?'600':'400'};color:${p.id===activePlanId?'var(--green-d)':'var(--text2)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.cfg.name}</span>
+      ${p.id!==activePlanId?`<span onclick="event.stopPropagation();deletePlan('${p.id}')" style="font-size:12px;color:var(--text3);cursor:pointer;padding:0 2px">×</span>`:''}
+    </div>`).join('');
+}
+
+function renderSB(){
+  // overall progress
+  let totalDone=0,totalAll=0;
+  WEEKS.forEach(w=>{const{done,total}=wkStats(w);totalDone+=done;totalAll+=total;});
+  const pct=totalAll?Math.round(totalDone/totalAll*100):0;
+  document.getElementById('sb-pct').textContent=pct+'%';
+  document.getElementById('sb-fill').style.width=pct+'%';
+
+  // week nav
+  const nav=document.getElementById('sb-nav');
+  nav.innerHTML='';
+  let lastMonth='';
+  WEEKS.forEach((w,i)=>{
+    const mo=(w.days[0].getMonth()+1)+'月';
+    if(mo!==lastMonth){
+      lastMonth=mo;
+      const mh=document.createElement('div');
+      mh.className='month-label'; mh.textContent=mo;
+      nav.appendChild(mh);
+    }
+    const{done,total}=wkStats(w);
+    const p=total?Math.round(done/total*100):0;
+    const el=document.createElement('div');
+    el.className='week-row'+(i===curWk?' active':'');
+    el.onclick=()=>{curWk=i;renderAll();window.scrollTo({top:0,behavior:'smooth'})};
+    let bdg='';
+    if(w.badge==='exam') bdg='<span class="sb-badge">考試</span>';
+    else if(w.badge==='holiday') bdg='<span class="sb-badge trip">假期</span>';
+    el.innerHTML=`<span class="week-row-label">${w.label}${bdg?'&nbsp;'+bdg:''}</span>
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+        <div class="week-mini-bar"><div class="week-mini-fill" style="width:${p}%"></div></div>
+        <span class="week-pct">${p}%</span>
+      </div>`;
+    nav.appendChild(el);
+  });
+  renderPlanSwitcher();
+}
+
+function renderSubjectOverview(){
+  const el=document.getElementById('subject-overview');
+  if(!el||!CFG) return;
+  el.innerHTML=CFG.subjects.map(subj=>{
+    let done=0;
+    allDays.forEach(d=>{
+      const task=SCHED[fmt(d)]?.[subj.name];
+      if(task){
+        const lbl=task.from===task.to?`第 ${task.from}/${subj.total} 單元`:`第 ${task.from}–${task.to}/${subj.total} 單元`;
+        if(STATE[taskId(d,lbl)]) done++;
+      }
+    });
+    // count scheduled days
+    const scheduled=Object.values(SCHED).filter(d=>d[subj.name]).length;
+    const pct=scheduled?Math.round(done/scheduled*100):0;
+    return `<div class="subj-row">
+      <span class="subj-name">${subj.name}</span>
+      <div class="subj-bar"><div class="subj-fill" style="width:${pct}%;background:${subj.color}"></div></div>
+      <span class="subj-pct">${done}/${scheduled}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── render main ───────────────────────────────────────────────────────────────
+function renderMain(){
+  if(!WEEKS.length) return;
+  const w=WEEKS[curWk];
+  const{done,total}=wkStats(w);
+  const pct=total?Math.round(done/total*100):0;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const weeksLeft=Math.max(0,Math.round((parseDate(CFG.end)-today)/(7*864e5)));
+  const todayStr=fmt(new Date());
+
+  const viewToggle=`<div class="view-toggle">
+    <button class="vtab${curView==='list'?' active':''}" onclick="setView('list')">📋 清單</button>
+    <button class="vtab${curView==='cal'?' active':''}" onclick="setView('cal')">📅 月曆</button>
+  </div>`;
+
+  // check special note
+  let noteHtml='';
+  const spToday=getSpecial(fmt(w.days[0]));
+  if(spToday&&spToday.type==='exam') noteHtml=`<div class="wk-note warn">⚠️ ${spToday.name}：考試優先，自學任務暫停</div>`;
+  else if(spToday&&spToday.type==='holiday') noteHtml=`<div class="wk-note good">🎉 ${spToday.name}：放假週！</div>`;
+
+  let html='';
+  if(curView==='cal'){
+    html=viewToggle+renderCalendar();
+  } else {
+    html=`
+    <div class="wk-head">
+      <div class="wk-title-row">
+        <div class="wk-title">${w.label}</div>
+        <div class="wk-range">${done}/${total} 完成</div>
+      </div>${noteHtml}
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-n">${done}</div><div class="stat-l">本週完成</div></div>
+      <div class="stat-box"><div class="stat-n">${total}</div><div class="stat-l">本週任務</div></div>
+      <div class="stat-box"><div class="stat-n">${pct}%</div><div class="stat-l">本週完成率</div></div>
+      <div class="stat-box"><div class="stat-n">${weeksLeft}</div><div class="stat-l">剩餘週數</div></div>
+    </div>
+    ${viewToggle}
+    <div class="filter-row">
+      <button class="ftab${activeFilter==='all'?' active':''}" onclick="setFilter('all')">全部</button>
+      ${CFG.subjects.map(s=>`<button class="ftab${activeFilter===s.name?' active':''}" onclick="setFilter('${s.name}')">${s.name}</button>`).join('')}
+      <button class="ftab${activeFilter==='other'?' active':''}" onclick="setFilter('other')">其他</button>
+    </div>
+    <div class="days-col">`;
+
+    w.days.forEach(d=>{
+      const s=fmt(d), t=dayType(d);
+      const isToday=s===todayStr;
+      const isCol=STATE['col_'+s];
+      const groups=getTasks(d);
+      const filtered=groups.filter(g=>{
+        if(activeFilter==='all') return true;
+        if(activeFilter==='other') return g.tasks.some(tk=>tk.tag==='other'||tk.tag==='rest');
+        return g.group===activeFilter||g.tasks.some(tk=>tk.subjName===activeFilter);
+      });
+
+      let dd=0,dt=0;
+      groups.forEach(g=>g.tasks.forEach(tk=>{dt++;if(STATE[taskId(d,tk.text)])dd++;}));
+      const fp=dt?Math.round(dd/dt*100):0;
+
+      html+=`<div class="day-card${isCol?' day-collapsed':''}${isToday?' today':''}" id="dc_${s}">
+        <div class="day-hd" onclick="toggleDay('${s}')">
+          <div class="day-hd-l">
+            ${isToday?'<div class="today-dot"></div>':''}
+            <span class="day-wd">週${TW[d.getDay()]}</span>
+            <span class="day-dt">${(d.getMonth()+1)}月${d.getDate()}日${isToday?' <span style="font-size:10px;color:var(--green);font-weight:500">今天</span>':''}</span>
+            <span class="day-type ${TYPE_CLS[t]}">${TYPE_LABEL[t]}</span>
+          </div>
+          <div class="day-hd-r">
+            <span class="day-cnt">${dd}/${dt}</span>
+            <div class="mini-bar"><div class="mini-fill" style="width:${fp}%"></div></div>
+            <button class="ics-btn" onclick="event.stopPropagation();exportICS('${s}')" title="匯出到日曆">📅</button>
+            <span class="col-icon">▾</span>
+          </div>
+        </div>
+        <div class="day-body">`;
+
+      if(!filtered.length&&activeFilter!=='all'){
+        html+=`<div style="font-size:12px;color:var(--text3);padding:4px 2px">今天沒有這科的任務</div>`;
+      } else {
+        filtered.forEach(g=>{
+          html+=`<div class="tgroup">
+            <div class="tgroup-label">${g.group}</div>`;
+          g.tasks.forEach(tk=>{
+            const id=taskId(d,tk.text);
+            const done2=STATE[id];
+            const subOpen=STATE['subopen_'+id];
+            const subs=STATE['sub_'+id]||[];
+            const subKey='sub_'+id;
+            const tagStyle=tk.color?`background:${tk.color}22;color:${tk.color}`:'background:var(--surface2);color:var(--text3)';
+            const urlBtn=tk.url?` <a href="${tk.url}" target="_blank" onclick="event.stopPropagation()" style="font-size:10px;color:var(--blue);text-decoration:none;border:1px solid var(--blue-l);border-radius:3px;padding:1px 4px;margin-left:3px">開啟 ↗</a>`:'';
+            const subsHtml=subs.map((sub,si)=>`
+              <div class="subtask-item${STATE[subKey+'_'+si]?' done':''}" onclick="toggleSub('${subKey}',${si})">
+                <div class="sub-check">${STATE[subKey+'_'+si]?'<svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3L3 5L7 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</div>
+                <span class="sub-txt">${sub}</span>
+                <span class="sub-del" onclick="event.stopPropagation();deleteSub('${subKey}',${si})">×</span>
+              </div>`).join('');
+            html+=`<div class="task-item${done2?' done':''}" onclick="toggleTask('${id}')">
+              <div class="tcheck"><svg class="ck-svg" width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="ttxt">${tk.text}${urlBtn}</span>
+              <span class="ttag" style="${tagStyle};font-size:9px;padding:1px 5px;border-radius:999px;flex-shrink:0">${tk.subjName||tk.tag||''}</span>
+              <span class="subtask-toggle" onclick="event.stopPropagation();toggleSubOpen('${id}')">＋</span>
+            </div>
+            ${subOpen||subs.length?`<div class="subtasks-area">
+              ${subsHtml}
+              ${subOpen?`<div class="subtask-input-row">
+                <input class="subtask-input" id="subinput_${id}" placeholder="輸入子任務…" onkeydown="if(event.key==='Enter')addSub('${subKey}','${id}')">
+                <button class="subtask-add-btn" onclick="addSub('${subKey}','${id}')">新增</button>
+              </div>`:''}
+            </div>`:''}`;
+          });
+          html+=`</div>`;
+        });
+      }
+
+      // custom tasks
+      if(activeFilter==='all'||activeFilter==='other'){
+        const customKey='custom_'+s;
+        const customs=STATE[customKey]||[];
+        html+=`<div class="custom-section">
+          <div class="custom-label">自訂任務</div>
+          ${customs.map((c,ci)=>`
+            <div class="custom-task${STATE[customKey+'_'+ci]?' done':''}">
+              <div class="custom-task-check" onclick="toggleCustom('${customKey}',${ci})">
+                ${STATE[customKey+'_'+ci]?'<svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+              </div>
+              <span class="custom-task-txt">${c}</span>
+              <span class="del-btn" onclick="deleteCustom('${customKey}',${ci})">×</span>
+            </div>`).join('')}
+          <div class="custom-input-row">
+            <input class="custom-input" id="ci_${s}" placeholder="新增任務…" onkeydown="if(event.key==='Enter')addCustom('${customKey}','${s}')">
+            <button class="add-btn" onclick="addCustom('${customKey}','${s}')">新增</button>
+          </div>
+        </div>`;
+      }
+
+      // habits
+      if(activeFilter==='all'){
+        const userHabits=CFG.habits||[];
+        const customHabits=STATE['customhabits_'+s]||[];
+        const allHabits=[...userHabits.map((h,i)=>({id:'uh_'+i,text:h,fixed:true})),...customHabits.map((h,i)=>({id:'ch_'+i,text:h,custom:true,ci:i}))];
+        html+=`<div class="habits-section">
+          <div class="habits-header">
+            <span class="habits-label">每日習慣</span>
+            <button class="habits-add-btn" onclick="toggleHabitInput('${s}')">＋</button>
+          </div>
+          ${allHabits.map(h=>{
+            const hid='habit_'+s+'_'+h.id;
+            const done2=STATE[hid];
+            const streak=calcStreak(s,h.id);
+            return `<div class="habit-item${done2?' done':''}" onclick="toggleHabit('${hid}')">
+              <div class="habit-check">${done2?'<svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</div>
+              <span class="habit-txt">${h.text}</span>
+              ${streak>1?`<span class="streak-badge">🔥${streak}天</span>`:''}
+              ${h.fixed?'<span class="habit-fixed-badge">固定</span>':''}
+              ${h.custom?`<span class="habit-del" onclick="event.stopPropagation();deleteCustomHabit('${s}',${h.ci})">×</span>`:''}
+            </div>`;
+          }).join('')}
+          <div class="custom-input-row" id="hi_row_${s}" style="display:none">
+            <input class="custom-input" id="hi_${s}" placeholder="新增習慣…" onkeydown="if(event.key==='Enter')addCustomHabit('${s}')">
+            <button class="add-btn" onclick="addCustomHabit('${s}')">新增</button>
+          </div>
+        </div>`;
+      }
+
+      // note
+      if(activeFilter==='all'){
+        const noteKey='note_'+s;
+        html+=`<div class="note-section">
+          <textarea class="note-input" rows="2" placeholder="今天的筆記…" onchange="saveNote('${noteKey}',this.value)">${STATE[noteKey]||''}</textarea>
+        </div>`;
+      }
+
+      html+=`</div></div>`;
+    });
+
+    html+=`</div>
+      <div class="wk-nav">
+        <button class="nav-btn" onclick="prevWk()" ${curWk===0?'disabled':''}>← 上一週</button>
+        <div style="display:flex;gap:8px">
+          <button class="icon-btn" onclick="toggleDark()" title="深色模式">◑</button>
+          <button class="reset-btn" onclick="confirmReset()">✏️ 修改設定</button>
+        </div>
+        <button class="nav-btn" onclick="nextWk()" ${curWk===WEEKS.length-1?'disabled':''}>下一週 →</button>
+      </div>`;
+  }
+
+  document.getElementById('week-view').innerHTML=html;
+}
+
+// ── calendar ──────────────────────────────────────────────────────────────────
+function prevCalMonth(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderAll();}
+function nextCalMonth(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderAll();}
+
+function renderCalendar(){
+  const todayStr=fmt(new Date());
+  const MONTH_NAMES=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const DOW=['日','一','二','三','四','五','六'];
+  const first=new Date(calYear,calMonth,1);
+  const last=new Date(calYear,calMonth+1,0);
+  const startPad=first.getDay();
+  const cells=[];
+  for(let i=0;i<startPad;i++) cells.push({d:new Date(calYear,calMonth,-(startPad-1-i)),other:true});
+  for(let i=1;i<=last.getDate();i++) cells.push({d:new Date(calYear,calMonth,i),other:false});
+  let nx=1; while(cells.length%7!==0) cells.push({d:new Date(calYear,calMonth+1,nx++),other:true});
+
+  const PLAN_S=CFG.start, PLAN_E=CFG.end;
+  let html=`<div class="cal-nav">
+    <button class="cal-nav-btn" onclick="prevCalMonth()">‹</button>
+    <div class="cal-month-label">${calYear}年 ${MONTH_NAMES[calMonth]}</div>
+    <button class="cal-nav-btn" onclick="nextCalMonth()">›</button>
+  </div>
+  <div class="cal-grid">
+    ${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+    ${cells.map(({d,other})=>{
+      const s=fmt(d);
+      const inPlan=s>=PLAN_S&&s<=PLAN_E;
+      const isToday=s===todayStr;
+      const cls=['cal-cell',other?'other-month':'',isToday?'today-cell':'',(!inPlan&&!other)?'out-of-plan':''].filter(Boolean).join(' ');
+      let chips='';
+      if(inPlan&&!other){
+        const groups=getTasks(d);
+        const shown=[];
+        groups.forEach(g=>g.tasks.forEach(tk=>{
+          if(shown.length>=3) return;
+          const done2=STATE[taskId(d,tk.text)];
+          const bg=tk.color||'#888';
+          const label=tk.text.length>12?tk.text.substring(0,12)+'…':tk.text;
+          shown.push(`<div class="cal-chip${done2?' chip-done':''}" style="background:${bg}">${label}</div>`);
+        }));
+        (STATE['custom_'+s]||[]).forEach(t=>{
+          if(shown.length>=3) return;
+          shown.push(`<div class="cal-chip" style="background:#888">${t.length>12?t.substring(0,12)+'…':t}</div>`);
+        });
+        const total2=groups.reduce((a,g)=>a+g.tasks.length,0)+(STATE['custom_'+s]||[]).length;
+        const extra=total2-shown.length;
+        chips=`<div class="cal-chips">${shown.join('')}${extra>0?`<div class="cal-more">+${extra}</div>`:''}</div>`;
+      }
+      const clickFn=(inPlan&&!other)?("openCalDay('"+s+"')"):'';
+      return `<div class="${cls}" onclick="${clickFn}"><div class="cal-date">${d.getDate()}</div>${chips}</div>`;
+    }).join('')}
+  </div>`;
+  return html;
+}
+
+function openCalDay(dateStr){
+  const existing=document.getElementById('cal-day-modal');
+  if(existing) existing.remove();
+  const d=new Date(dateStr);
+  const groups=getTasks(d);
+  let taskRows='';
+  groups.forEach(g=>{
+    if(!g.tasks.length) return;
+    taskRows+=`<div style="margin-bottom:10px">
+      <div style="font-size:10px;font-weight:500;text-transform:uppercase;color:var(--text3);margin-bottom:4px">${g.group}</div>`;
+    g.tasks.forEach(tk=>{
+      const id=taskId(d,tk.text);
+      const done2=STATE[id];
+      const bg=tk.color||'#888';
+      taskRows+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:var(--rsm);cursor:pointer" onclick="toggleTask('${id}');rerenderCalDay('${dateStr}')">
+        <div style="width:15px;height:15px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;${done2?'background:'+bg+';border-color:'+bg:''}">
+          ${done2?'<svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+        </div>
+        <span style="font-size:13px;flex:1;${done2?'text-decoration:line-through;color:var(--text3)':''}">${tk.text}</span>
+      </div>`;
+    });
+    taskRows+=`</div>`;
+  });
+
+  // custom tasks
+  const customs=STATE['custom_'+dateStr]||[];
+  if(customs.length){
+    taskRows+=`<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:500;text-transform:uppercase;color:var(--text3);margin-bottom:4px">自訂任務</div>`;
+    customs.forEach((t,i)=>{
+      const id='customcheck_'+dateStr+'_'+i;
+      const done2=STATE[id];
+      taskRows+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:var(--rsm);cursor:pointer" onclick="STATE['${id}']=!STATE['${id}'];save();rerenderCalDay('${dateStr}')">
+        <div style="width:15px;height:15px;border:1.5px solid var(--border2);border-radius:3px;flex-shrink:0;${done2?'background:var(--green);border-color:var(--green)':''}">
+          ${done2?'<svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+        </div>
+        <span style="font-size:13px;flex:1;${done2?'text-decoration:line-through;color:var(--text3)':''}">${t}</span>
+      </div>`;
+    });
+    taskRows+=`</div>`;
+  }
+
+  // habits
+  const userHabits=CFG.habits||[];
+  const customHabits=STATE['customhabits_'+dateStr]||[];
+  const allH=[...userHabits.map((h,i)=>({id:'uh_'+i,text:h})),...customHabits.map((h,i)=>({id:'ch_'+i,text:h}))];
+  if(allH.length){
+    taskRows+=`<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:500;text-transform:uppercase;color:var(--text3);margin-bottom:4px">每日習慣</div>`;
+    allH.forEach(h=>{
+      const hid='habit_'+dateStr+'_'+h.id;
+      const done2=STATE[hid];
+      taskRows+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:var(--rsm);cursor:pointer" onclick="toggleHabit('${hid}');rerenderCalDay('${dateStr}')">
+        <div style="width:15px;height:15px;border:1.5px solid var(--border2);border-radius:50%;flex-shrink:0;${done2?'background:var(--green);border-color:var(--green)':''}">
+          ${done2?'<svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3 6L8 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+        </div>
+        <span style="font-size:13px;flex:1;${done2?'text-decoration:line-through;color:var(--text3)':''}">${h.text}</span>
+      </div>`;
+    });
+    taskRows+=`</div>`;
+  }
+
+  const modal=document.createElement('div');
+  modal.id='cal-day-modal';
+  modal.className='cal-day-modal';
+  modal.innerHTML=`<div class="cal-day-modal-inner">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:700">${(d.getMonth()+1)}月${d.getDate()}日 週${'日一二三四五六'[d.getDay()]}</div>
+      <button onclick="document.getElementById('cal-day-modal').remove()" style="border:none;background:none;font-size:18px;color:var(--text3);cursor:pointer;padding:0">×</button>
+    </div>
+    <div style="overflow-y:auto;flex:1">${taskRows||'<div style="color:var(--text3);font-size:13px">今天沒有任務</div>'}</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-shrink:0">
+      <button onclick="document.getElementById('cal-day-modal').remove()" style="flex:1;padding:8px;border:1px solid var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text2);cursor:pointer;font-size:12px">關閉</button>
+      <button onclick="document.getElementById('cal-day-modal').remove();exportICS('${dateStr}')" style="flex:1;padding:8px;border:none;border-radius:var(--rsm);background:var(--surface2);color:var(--text2);cursor:pointer;font-size:12px">📅 匯出</button>
+    </div>
+  </div>`;
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+  document.body.appendChild(modal);
+}
+
+function rerenderCalDay(ds){
+  document.getElementById('cal-day-modal')?.remove();
+  openCalDay(ds);
+  renderSubjectOverview();
+  save();
+}
+
+// ── ICS export ───────────────────────────────────────────────────────────────
+function makeTimeSelect(prefix,i){
+  const wrap=document.createElement('div');
+  wrap.style.cssText='display:flex;align-items:center;gap:3px;flex:1';
+  const hSel=document.createElement('select');
+  hSel.id=prefix+'_h_'+i;
+  hSel.style.cssText='flex:1;padding:5px 4px;border:1px solid var(--border2);border-radius:var(--rsm);font-size:13px;background:var(--surface);color:var(--text)';
+  const bh=document.createElement('option'); bh.value=''; bh.textContent='時'; hSel.appendChild(bh);
+  for(let h=0;h<24;h++){const o=document.createElement('option');o.value=h;o.textContent=p2(h);hSel.appendChild(o);}
+  const colon=document.createElement('span'); colon.textContent=':'; colon.style.color='var(--text3)';
+  const mSel=document.createElement('select');
+  mSel.id=prefix+'_m_'+i;
+  mSel.style.cssText='flex:1;padding:5px 4px;border:1px solid var(--border2);border-radius:var(--rsm);font-size:13px;background:var(--surface);color:var(--text)';
+  const bm=document.createElement('option'); bm.value=''; bm.textContent='分'; mSel.appendChild(bm);
+  [0,5,10,15,20,25,30,35,40,45,50,55].forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=p2(m);mSel.appendChild(o);});
+  wrap.appendChild(hSel); wrap.appendChild(colon); wrap.appendChild(mSel);
+  return wrap;
+}
+
+function exportICS(dateStr){
+  const existing=document.getElementById('ics-modal'); if(existing) existing.remove();
+  const d=new Date(dateStr);
+  const groups=getTasks(d);
+  const allTasks=[];
+  groups.forEach(g=>g.tasks.forEach(t=>allTasks.push(g.group?`【${g.group}】${t.text}`:t.text)));
+  (CFG.habits||[]).forEach(h=>allTasks.push(`【習慣】${h}`));
+  (STATE['customhabits_'+dateStr]||[]).forEach(h=>allTasks.push(`【習慣】${h}`));
+  (STATE['custom_'+dateStr]||[]).forEach(t=>allTasks.push(`【自訂】${t}`));
+  if(!allTasks.length){alert('今天沒有任務');return;}
+
+  const modal=document.createElement('div');
+  modal.id='ics-modal';
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const box=document.createElement('div');
+  box.style.cssText='background:var(--surface);border-radius:12px;padding:22px;width:100%;max-width:420px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.3)';
+  box.addEventListener('click',e=>e.stopPropagation());
+  const hd=document.createElement('div'); hd.style.cssText='font-size:14px;font-weight:700;margin-bottom:2px'; hd.textContent='📅 安排時程';
+  const sub=document.createElement('div'); sub.style.cssText='font-size:11px;color:var(--text3);margin-bottom:12px'; sub.textContent=dateStr+'｜設定每個任務的時間';
+  box.appendChild(hd); box.appendChild(sub);
+  const scroll=document.createElement('div'); scroll.style.cssText='overflow-y:auto;flex:1';
+  allTasks.forEach((title,i)=>{
+    const row=document.createElement('div'); row.style.cssText='padding:7px 0;border-bottom:1px solid var(--border)';
+    const lbl=document.createElement('div'); lbl.style.cssText='font-size:11px;color:var(--text2);margin-bottom:5px'; lbl.textContent=title;
+    const tr=document.createElement('div'); tr.style.cssText='display:flex;align-items:center;gap:8px';
+    tr.appendChild(makeTimeSelect('ics_s',i));
+    const arr=document.createElement('span'); arr.textContent='→'; arr.style.color='var(--text3)'; tr.appendChild(arr);
+    tr.appendChild(makeTimeSelect('ics_e',i));
+    const sl=document.createElement('label'); sl.style.cssText='display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);cursor:pointer;white-space:nowrap';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.id='ics_skip_'+i;
+    sl.appendChild(cb); sl.appendChild(document.createTextNode('略過')); tr.appendChild(sl);
+    row.appendChild(lbl); row.appendChild(tr); scroll.appendChild(row);
+  });
+  box.appendChild(scroll);
+  const btnRow=document.createElement('div'); btnRow.style.cssText='display:flex;gap:8px;margin-top:14px;flex-shrink:0';
+  const cBtn=document.createElement('button'); cBtn.textContent='取消'; cBtn.style.cssText='flex:1;padding:9px;border:1px solid var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text2);cursor:pointer;font-size:13px'; cBtn.onclick=()=>modal.remove();
+  const dBtn=document.createElement('button'); dBtn.textContent='下載 .ics'; dBtn.style.cssText='flex:2;padding:9px;border:none;border-radius:var(--rsm);background:var(--green);color:#fff;cursor:pointer;font-size:13px;font-weight:500'; dBtn.onclick=()=>generateICS(dateStr,allTasks);
+  btnRow.appendChild(cBtn); btnRow.appendChild(dBtn); box.appendChild(btnRow);
+  modal.appendChild(box);
+  modal.addEventListener('click',()=>modal.remove());
+  document.body.appendChild(modal);
+}
+
+function generateICS(dateStr,titles){
+  const yy=dateStr.slice(0,4),mo=dateStr.slice(5,7),dd=dateStr.slice(8,10);
+  const uid=()=>Math.random().toString(36).substr(2,9).toUpperCase();
+  let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//學習計畫//ZH\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n';
+  let exported=0;
+  titles.forEach((title,i)=>{
+    if(document.getElementById('ics_skip_'+i)?.checked) return;
+    const sh=document.getElementById('ics_s_h_'+i)?.value;
+    const sm=document.getElementById('ics_s_m_'+i)?.value;
+    const eh=document.getElementById('ics_e_h_'+i)?.value;
+    const em=document.getElementById('ics_e_m_'+i)?.value;
+    if(sh===''||sm===''||eh===''||em===''){alert('請選擇「'+title+'」的時間');return;}
+    const safe=title.replace(/,/g,'\\,').replace(/;/g,'\\;');
+    ics+=`BEGIN:VEVENT\r\nUID:${uid()}@planner\r\nDTSTART:${yy}${mo}${dd}T${p2(Number(sh))}${p2(Number(sm))}00\r\nDTEND:${yy}${mo}${dd}T${p2(Number(eh))}${p2(Number(em))}00\r\nSUMMARY:${safe}\r\nEND:VEVENT\r\n`;
+    exported++;
+  });
+  ics+='END:VCALENDAR';
+  if(!exported){alert('沒有選擇任何任務');return;}
+  document.getElementById('ics-modal')?.remove();
+  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`計畫_${dateStr}.ics`; a.click();
+}
+
+// ── actions ───────────────────────────────────────────────────────────────────
+function toggleTask(id){
+  STATE[id]=!STATE[id]; save(); renderAll();
+  if(STATE[id]) checkDayComplete(id.substring(0,10));
+}
+function toggleHabit(hid){
+  STATE[hid]=!STATE[hid]; save(); renderAll();
+  const ds=hid.replace('habit_','').substring(0,10);
+  if(STATE[hid]) checkDayComplete(ds);
+}
+function toggleCustom(key,i){STATE[key+'_'+i]=!STATE[key+'_'+i];save();renderAll();}
+function addCustom(key,s){
+  const inp=document.getElementById('ci_'+s); if(!inp||!inp.value.trim()) return;
+  if(!STATE[key]) STATE[key]=[];
+  STATE[key].push(inp.value.trim()); inp.value=''; save(); renderAll();
+}
+function deleteCustom(key,i){if(!STATE[key]) return; STATE[key].splice(i,1); save(); renderAll();}
+function toggleSubOpen(id){STATE['subopen_'+id]=!STATE['subopen_'+id];save();renderAll();}
+function addSub(key,id){
+  const inp=document.getElementById('subinput_'+id); if(!inp||!inp.value.trim()) return;
+  if(!STATE[key]) STATE[key]=[];
+  STATE[key].push(inp.value.trim()); save(); renderAll();
+}
+function deleteSub(key,i){if(!STATE[key]) return; STATE[key].splice(i,1); save(); renderAll();}
+function toggleHabitInput(s){
+  const row=document.getElementById('hi_row_'+s);
+  if(row) row.style.display=row.style.display==='none'?'flex':'none';
+  const inp=document.getElementById('hi_'+s); if(inp) setTimeout(()=>inp.focus(),50);
+}
+function addCustomHabit(s){
+  const inp=document.getElementById('hi_'+s); if(!inp||!inp.value.trim()) return;
+  if(!STATE['customhabits_'+s]) STATE['customhabits_'+s]=[];
+  STATE['customhabits_'+s].push(inp.value.trim()); save(); renderAll();
+}
+function deleteCustomHabit(s,i){if(!STATE['customhabits_'+s]) return; STATE['customhabits_'+s].splice(i,1); save(); renderAll();}
+function toggleDay(s){STATE['col_'+s]=!STATE['col_'+s];save();renderAll();}
+function setFilter(f){activeFilter=f;renderAll();}
+function setView(v){curView=v;renderAll();}
+function prevWk(){if(curWk>0){curWk--;renderAll();window.scrollTo({top:0,behavior:'smooth'});}}
+function nextWk(){if(curWk<WEEKS.length-1){curWk++;renderAll();window.scrollTo({top:0,behavior:'smooth'});}}
+function saveNote(key,val){STATE[key]=val;save();}
+function calcStreak(dateStr,habitId){
+  let count=0,d=new Date(dateStr);
+  while(count<365){
+    if(!STATE['habit_'+fmt(d)+'_'+habitId]) break;
+    count++; d.setDate(d.getDate()-1);
+  }
+  return count;
+}
+function checkDayComplete(ds){
+  const d=new Date(ds);
+  const groups=getTasks(d);
+  let total=0,done=0;
+  groups.forEach(g=>g.tasks.forEach(t=>{total++;if(STATE[taskId(d,t.text)])done++;}));
+  (CFG.habits||[]).forEach((_,i)=>{total++;if(STATE['habit_'+ds+'_uh_'+i])done++;});
+  if(total>0&&done===total) launchConfetti();
+}
+function launchConfetti(){
+  const box=document.getElementById('confetti-box'); box.style.display='block'; box.innerHTML='';
+  const colors=['#1A9E72','#2458A8','#A87010','#B83040','#5838B8'];
+  for(let i=0;i<36;i++){
+    const el=document.createElement('div'); el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${colors[i%colors.length]};animation-delay:${Math.random()*.5}s;animation-duration:${1.5+Math.random()}s;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    box.appendChild(el);
+  }
+  setTimeout(()=>{box.style.display='none';box.innerHTML='';},3000);
+}
+function toggleDark(){document.body.classList.toggle('dark');STATE['_dark']=document.body.classList.contains('dark');save();}
+let sbOpen=true;
+function toggleSidebar(){
+  sbOpen=!sbOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed',!sbOpen);
+  document.getElementById('main-content').classList.toggle('sb-hidden',!sbOpen);
+}
+function confirmReset(){
+  if(confirm('返回設定修改？打卡紀錄會保留。')){
+    // go back to wizard with current CFG pre-filled
+    openWizardWithCFG(CFG);
+  }
+}
+function newPlan(){
+  if(activePlanId) save(); // save current
+  CFG=null;
+  activePlanId='plan_'+Date.now();
+  STATE={};
+  wizSubjects=[]; wizSpecials=[]; wizHabits=[];
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('wizard').style.display='flex';
+  goStep(1);
+  // reset form
+  document.getElementById('cfg-name').value='';
+  const today=new Date();
+  document.getElementById('cfg-start').value=fmt(today);
+  const end=new Date(today); end.setMonth(end.getMonth()+6);
+  document.getElementById('cfg-end').value=fmt(end);
+  document.querySelectorAll('#free-days input').forEach(cb=>cb.checked=false);
+  renderSubjectList(); renderSpecialList(); renderHabitSetup();
+}
+function openWizardWithCFG(cfg){
+  if(!cfg) return;
+  wizSubjects=[...cfg.subjects];
+  wizSpecials=[...cfg.specials];
+  wizHabits=[...cfg.habits];
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('wizard').style.display='flex';
+  goStep(1);
+  document.getElementById('cfg-name').value=cfg.name||'';
+  document.getElementById('cfg-start').value=cfg.start||'';
+  document.getElementById('cfg-end').value=cfg.end||'';
+  document.querySelectorAll('#free-days input').forEach(cb=>{
+    cb.checked=(cfg.freeDays||[]).includes(parseInt(cb.value));
+  });
+  renderSubjectList(); renderSpecialList(); renderHabitSetup();
+}
+function exportData(){
+  const plans=getAllPlans();
+  if(!plans.length){alert('沒有計畫可以匯出');return;}
+  const data={version:1,exportedAt:new Date().toISOString(),plans};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='學習計畫備份_'+fmt(new Date())+'.json';
+  a.click();
+}
+
+function importData(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.plans||!Array.isArray(data.plans)) throw new Error('格式錯誤');
+      if(!confirm('確定要匯入？這會合併到現有計畫（同名計畫會覆蓋）。')) return;
+      const existing=getAllPlans();
+      data.plans.forEach(p=>{
+        const idx=existing.findIndex(e=>e.id===p.id);
+        if(idx>=0) existing[idx]=p;
+        else existing.push(p);
+      });
+      savePlans(existing);
+      alert('匯入成功！共 '+data.plans.length+' 個計畫');
+      location.reload();
+    } catch(err){
+      alert('匯入失敗：'+err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function renderAll(){renderSB();renderMain();renderSubjectOverview();}
+
+// ── boot ──────────────────────────────────────────────────────────────────────
+loadState();
+if(CFG){
+  wizSubjects=CFG.subjects||[];
+  wizSpecials=CFG.specials||[];
+  wizHabits=CFG.habits||[];
+  initApp();
+} else {
+  const today=new Date();
+  document.getElementById('cfg-start').value=fmt(today);
+  const end=new Date(today); end.setMonth(end.getMonth()+6);
+  document.getElementById('cfg-end').value=fmt(end);
+  // new plan id
+  if(!activePlanId) activePlanId='plan_'+Date.now();
+}
+document.getElementById('new-habit-input').addEventListener('keydown',e=>{if(e.key==='Enter')addHabitSetup();});
+</script>
+</body>
+</html>
